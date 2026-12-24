@@ -1,45 +1,36 @@
-﻿name: Build Android APK
-
+name: Build Android APK
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-
-      - name: Verify source file
+      - name: Verify project files
         run: test -f app/src/main/java/com/armin/device/MainActivity.kt
-
       - name: Build APK
         run: gradle clean assembleDebug
-
-      - name: Verify APK output
+      - name: Verify APK
         run: |
           APK="app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
           unzip -l "$APK" | grep -E 'classes[0-9]*\.dex'
-          for dex in $(unzip -Z1 "$APK" | grep -E '^classes([0-9]+)?\.dex$'); do unzip -p "$APK" "$dex" | strings; done | grep -F 'com/armin/device/MainActivity'
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+            unzip -p "$APK" "$dex" | strings | grep -q 'com/armin/device/MainActivity' && exit 0
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
         with:
           name: armin-device-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
-
