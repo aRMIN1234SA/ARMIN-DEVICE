@@ -6,7 +6,7 @@
         android:label="ARMIN DEVICE">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.armin.device.MainActivit
             android:exported="true">
 
             <intent-filter>
