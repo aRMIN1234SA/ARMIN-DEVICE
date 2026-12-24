@@ -24,8 +24,18 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Verify source file
+        run: test -f app/src/main/java/com/armin/device/MainActivity.kt
+
+      - name: Build APK
+        run: gradle clean assembleDebug
+
+      - name: Verify APK output
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep -E 'classes[0-9]*\.dex'
+          unzip -p "$APK" classes.dex | strings | grep -F 'com/armin/device/MainActivity'
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
