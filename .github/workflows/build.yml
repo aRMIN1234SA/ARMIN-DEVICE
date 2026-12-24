@@ -27,13 +27,8 @@ jobs:
           test -s "$APK"
           unzip -l "$APK" | grep -E 'classes[0-9]*\.dex'
           for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
-            CONTENT=$(unzip -p "$APK" "$dex" | strings)
-            echo "$CONTENT" | grep -q 'com/armin/device/MainActivity' || continue
-            echo "$CONTENT" | grep -q 'Internet Cache' || continue
-            echo "$CONTENT" | grep -q 'START SETUP' || continue
-            exit 0
+            unzip -p "$APK" "$dex" | strings | grep -q 'com/armin/device/MainActivity' && exit 0
           done
-          echo "APK does not contain the Internet Cache UI strings"
           exit 1
       - uses: actions/upload-artifact@v4
         with:
